@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-<!-- версия v1 -->
+<!-- версия v2 -->
 <meta charset="utf-8">
 <meta name="robots" content="noindex,nofollow">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -60,6 +60,7 @@ h2{font-size:15px;margin:18px 0 4px}
 </head>
 <body>
 <header>
+  <button id="ydBtn" title="Сохранить копию на Яндекс.Диск" style="position:absolute;right:14px;top:14px;border:1.5px solid #cfdde3;background:#fff;border-radius:10px;font-size:18px;padding:4px 8px">💾</button>
   <h1>English до B2</h1>
   <div class="stat" id="stat">загрузка…</div>
   <div class="bar"><i id="progress"></i></div>
@@ -245,6 +246,26 @@ window.addEventListener('hashchange', function(){
   render();
 });
 render();
+
+function ydToken(){try{return localStorage.getItem('ya_disk_token')||''}catch(e){return ''}}
+function ydName(app){var d=new Date(),p=function(n){return (n<10?'0':'')+n};return app+'_'+d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+'_'+p(d.getHours())+'-'+p(d.getMinutes())+'.json';}
+function ydSave(name,txt){
+  var tok=ydToken(); if(!tok) return Promise.reject(new Error('нет токена'));
+  var dir='/МойАгент_бэкап/Приложения'; var H={Authorization:'OAuth '+tok};
+  function jerr(r,what){ return r.text().then(function(t){var m='';try{m=JSON.parse(t).message||''}catch(e){m=String(t).slice(0,120)}throw new Error(what+' ['+r.status+'] '+(m||''));});}
+  return fetch('https://cloud-api.yandex.net/v1/disk/resources?path='+encodeURIComponent(dir),{method:'PUT',headers:H})
+    .then(function(r){ if(r.status===409||r.ok)return; return jerr(r,'папка'); })
+    .then(function(){ return fetch('https://cloud-api.yandex.net/v1/disk/resources/upload?overwrite=true&path='+encodeURIComponent(dir+'/'+name),{headers:H}); })
+    .then(function(r){ if(!r.ok)return jerr(r,'ссылка'); return r.json(); })
+    .then(function(j){ if(!j||!j.href)throw new Error('нет ссылки'); return fetch(j.href,{method:'PUT',body:txt}); })
+    .then(function(r){ if(!r.ok)throw new Error('загрузка ['+r.status+']'); return name; });
+}
+
+document.getElementById('ydBtn').addEventListener('click',function(){
+  if(!ydToken()){ alert('Нет доступа к Диску в этом браузере — открой ссылку разрешения.'); return; }
+  var yn=ydName('English');
+  ydSave(yn,JSON.stringify(S)).then(function(nm){ toast('На Яндекс.Диске: '+nm); }).catch(function(e){ alert('Диск: '+e.message); });
+});
 </script>
 </body>
 </html>
