@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-<!-- версия v5 -->
+<!-- версия v6 -->
 <meta charset="utf-8">
 <meta name="robots" content="noindex,nofollow">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -275,7 +275,7 @@ document.getElementById('refBtn').addEventListener('click',function(){
 document.getElementById('ydBtn').addEventListener('click',function(){
   if(!ydToken()){ alert('Нет доступа к Диску в этом браузере — открой ссылку разрешения.'); return; }
   var yn=ydName('English');
-  ydSave(yn,JSON.stringify(S)).then(function(nm){ toast('На Яндекс.Диске: '+nm); }).catch(function(e){ alert('Диск: '+e.message); });
+  ydSave(yn,JSON.stringify(S)).then(function(nm){ alert('На Яндекс.Диске: '+nm); }).catch(function(e){ alert('Диск: '+e.message); });
 });
 </script>
 </body>
