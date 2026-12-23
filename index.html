@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-<!-- версия v6 -->
+<!-- версия v7 -->
 <meta charset="utf-8">
 <meta name="robots" content="noindex,nofollow">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -273,9 +273,13 @@ document.getElementById('refBtn').addEventListener('click',function(){
   setTimeout(function(){ location.replace(location.pathname+'?u='+Date.now()); }, 300);
 });
 document.getElementById('ydBtn').addEventListener('click',function(){
+  var b=this;
   if(!ydToken()){ alert('Нет доступа к Диску в этом браузере — открой ссылку разрешения.'); return; }
+  if(b.dataset.busy) return;
+  b.dataset.busy='1'; var old=b.innerHTML; b.innerHTML='…'; b.style.opacity='.5';
+  var done=function(){ b.innerHTML=old; b.style.opacity=''; delete b.dataset.busy; };
   var yn=ydName('English');
-  ydSave(yn,JSON.stringify(S)).then(function(nm){ alert('На Яндекс.Диске: '+nm); }).catch(function(e){ alert('Диск: '+e.message); });
+  ydSave(yn,JSON.stringify(S)).then(function(nm){ done(); alert('На Яндекс.Диске: '+nm); }).catch(function(e){ done(); alert('Диск: '+e.message); });
 });
 </script>
 </body>
